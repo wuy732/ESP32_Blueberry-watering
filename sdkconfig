@@ -719,10 +719,8 @@ CONFIG_PARTITION_TABLE_MD5=y
 #
 # Blueberry Watering
 #
-# default:
-CONFIG_WATER_WIFI_SSID=""
-# default:
-CONFIG_WATER_WIFI_PASSWORD=""
+CONFIG_WATER_WIFI_SSID="903"
+CONFIG_WATER_WIFI_PASSWORD="65168008"
 # default:
 CONFIG_WATER_PUMP_GPIO=25
 # default:
@@ -731,6 +729,8 @@ CONFIG_WATER_HALL_GPIO=27
 CONFIG_WATER_STATUS_LED_GPIO=2
 # default:
 CONFIG_WATER_PWM_FREQ_HZ=20000
+# default:
+# CONFIG_WATER_PWM_INVERT is not set
 # default:
 CONFIG_WATER_SOFTAP_SSID_PREFIX="BlueberryPot"
 # default:
@@ -3460,7 +3460,6 @@ CONFIG_WL_SECTOR_SIZE=4096
 # end of Wear Levelling
 # end of Component config
 
-# default:
 # CONFIG_IDF_EXPERIMENTAL_FEATURES is not set
 
 # Deprecated options for backward compatibility

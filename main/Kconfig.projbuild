@@ -31,7 +31,10 @@ menu "Blueberry Watering"
         int "PWM frequency in Hz"
         default 20000
         help
-            20 kHz keeps the pump drive above the audible range.
+            Recommended 20 kHz for 12 V H-bridge modules (DRV8871, TB6612FNG,
+            BTS7960) and discrete logic-level MOSFET drivers. TC1508A/MX1508
+            is limited to 7.2 V and is not suitable for 12 V pumps; if used,
+            keep PWM at 10 kHz or lower.
 
     config WATER_PWM_INVERT
         bool "Invert PWM output (for active-low driver modules)"
