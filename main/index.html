@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c120e">
+<title>蓝莓浇灌</title>
+<style>
+  :root {
+    --bg: #0c120e;
+    --card: #141c17;
+    --card2: #0f1612;
+    --border: #24322a;
+    --text: #e8f1ea;
+    --muted: #8fa398;
+    --accent: #67e8a0;
+    --accent2: #38bdf8;
+    --danger: #fb7185;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 100% -10%, rgba(56, 189, 248, .10), transparent 60%),
+      radial-gradient(800px 500px at -20% 0%, rgba(103, 232, 160, .10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 18px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+  header.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 16px;
+  }
+  header.head h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: .02em;
+  }
+  header.head .sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(103, 232, 160, .14);
+    flex: 0 0 auto;
+  }
+  .dot.off {
+    background: var(--danger);
+    box-shadow: 0 0 0 4px rgba(251, 113, 133, .14);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: .06em;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric {
+    background: var(--card2);
+    border: 1px solid rgba(255,255,255,.03);
+    border-radius: 13px;
+    padding: 11px 12px;
+    min-width: 0;
+  }
+  .metric .v {
+    font-size: 23px;
+    font-weight: 750;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+  }
+  .metric .v .u {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 2px;
+  }
+  .metric .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    background: rgba(143, 163, 152, .13);
+    color: var(--muted);
+    border: 1px solid rgba(143, 163, 152, .16);
+  }
+  .pill.run { background: rgba(103, 232, 160, .14); color: var(--accent); border-color: rgba(103, 232, 160, .35); }
+  .pill.cal { background: rgba(56, 189, 248, .14); color: var(--accent2); border-color: rgba(56, 189, 248, .35); }
+  .pill.bad { background: rgba(251, 113, 133, .14); color: var(--danger); border-color: rgba(251, 113, 133, .35); }
+  .progress {
+    height: 8px;
+    background: #0a100c;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 13px;
+    border: 1px solid rgba(255,255,255,.04);
+  }
+  .progress > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .45s ease;
+  }
+  .runline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .runline span:last-child { color: var(--muted); font-size: 12px; }
+  .warn { color: var(--warn); font-size: 12.5px; line-height: 1.5; }
+  .small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .banner {
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .banner.err {
+    background: rgba(251, 113, 133, .10);
+    border: 1px solid rgba(251, 113, 133, .28);
+    color: var(--danger);
+  }
+  .banner.info {
+    background: rgba(56, 189, 248, .08);
+    border: 1px solid rgba(56, 189, 248, .22);
+    color: #bfe9ff;
+  }
+  .offline {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    text-align: center;
+    background: rgba(251, 113, 133, .16);
+    border: 1px solid rgba(251, 113, 133, .35);
+    color: #ffd5dc;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 0;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    background: #0a100c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 11px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: rgba(103, 232, 160, .55); box-shadow: 0 0 0 3px rgba(103, 232, 160, .10); }
+  input:disabled { opacity: .55; }
+  .btn {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #1a241e;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .06s ease, background .2s ease, border-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn.primary {
+    background: linear-gradient(180deg, #7df0b3, var(--accent));
+    color: #06210f;
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(103, 232, 160, .16);
+  }
+  .btn.danger {
+    background: rgba(251, 113, 133, .10);
+    color: var(--danger);
+    border-color: rgba(251, 113, 133, .30);
+  }
+  .btn.tiny { min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 9px; }
+  .btn:disabled { opacity: .42; cursor: not-allowed; }
+  .grow { flex: 1 1 0; }
+  .presets { display: flex; gap: 8px; }
+  .presets .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #0a100c;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .chip.on {
+    background: rgba(103, 232, 160, .13);
+    border-color: rgba(103, 232, 160, .45);
+    color: var(--accent);
+  }
+  .sched {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .sched .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .sched .top .left { display: flex; align-items: center; gap: 8px; }
+  .sched input[type="checkbox"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    accent-color: var(--accent);
+  }
+  .sched .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.05);
+  }
+  .kv:last-of-type { border-bottom: 0; }
+  .kv span { color: var(--muted); flex: 0 0 auto; }
+  .kv b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .aplist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .ap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: #0a100c;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ap:active { border-color: rgba(103, 232, 160, .45); }
+  .ap .rssi { color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+  #chart { width: 100%; height: 150px; display: block; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px);
+    max-width: min(92vw, 520px);
+    padding: 11px 15px;
+    border-radius: 12px;
+    background: #1c2a22;
+    border: 1px solid rgba(103, 232, 160, .3);
+    color: var(--text);
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 50;
+    box-shadow: 0 14px 40px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { border-color: rgba(251, 113, 133, .45); color: #ffd5dc; }
+  .hidden { display: none !important; }
+  footer {
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.7;
+    padding: 8px 6px 0;
+  }
+  @media (max-width: 390px) {
+    .grid2, .sched .grid { grid-template-columns: 1fr; }
+    .metric .v { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>蓝莓浇灌</h1>
+      <div class="sub">ESP32 · 自动浇水控制器</div>
+    </div>
+    <div id="dot" class="dot"></div>
+  </header>
+
+  <div id="offline" class="offline hidden">设备离线，正在重试…</div>
+
+  <section class="card">
+    <h2><span>当前状态</span><span id="statePill" class="pill">空闲</span></h2>
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="v"><span id="flowVal">0</span><span class="u">mL/min</span></div>
+        <div class="lbl">瞬时流量</div>
+      </div>
+      <div class="metric">
+        <div class="v"><span id="rpmVal">0</span><span class="u">rpm</span></div>
+        <div class="lbl">泵转速</div>
+      </div>
+      <div class="metric">
+        <div class="v"><span id="todayVal">0</span><span class="u">mL</span></div>
+        <div class="lbl">今日累计 / <span id="capVal">2000</span> mL</div>
+      </div>
+      <div class="metric">
+        <div class="v"><span id="dutyVal">0</span><span class="u">%</span></div>
+        <div class="lbl">PWM 占空比</div>
+      </div>
+    </div>
+    <div class="progress"><i id="todayBar"></i></div>
+    <div class="runline">
+      <span id="runText">空闲</span>
+      <span id="runTime"></span>
+    </div>
+    <div id="calHint" class="warn hidden">尚未校准：请先在下方完成流量校准，才能按水量浇水。</div>
+    <div id="faultBox" class="banner err hidden">
+      <span id="faultText"></span>
+      <button id="resetBtn" class="btn tiny">复位</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>浇水控制</h2>
+    <div class="presets">
+      <button class="btn" data-ml="200">浇 200 mL</button>
+      <button class="btn" data-ml="500">浇 500 mL</button>
+      <button class="btn" data-ml="1000">浇 1000 mL</button>
+    </div>
+    <div class="grid2">
+      <label>水量 mL <span class="small">0 = 持续运行</span>
+        <input id="volume" type="number" min="0" max="5000" step="10" value="200">
+      </label>
+      <label>目标流量 mL/min <span class="small">0 = 最大流量</span>
+        <input id="flow" type="number" min="0" max="2000" step="10" value="0">
+      </label>
+    </div>
+    <div class="row">
+      <button id="startBtn" class="btn primary grow">开始浇水</button>
+      <button id="stopBtn" class="btn danger grow">停止</button>
+    </div>
+    <div class="row">
+      <button id="continuousBtn" class="btn grow">持续运行（直到手动停止）</button>
+    </div>
+    <div class="small" style="margin-top:10px">校准后，目标流量会通过 PWM 闭环自动调节；设为 0 则使用最大占空比。单次最长运行时间与每日上限在“设置”中配置。</div>
+  </section>
+
+  <section class="card">
+    <h2>最近 2 分钟流量 <span class="small">mL/min</span></h2>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>流量校准 <span id="calState" class="small"></span></h2>
+    <div class="small">让泵以 100% 占空比运行 30–60 秒，把出水接到量杯，输入实测水量。脉冲数太少会导致校准不准，建议至少 20 个脉冲。</div>
+    <div class="grid2">
+      <label>校准占空比 %<input id="calDuty" type="number" min="1" max="100" value="100"></label>
+      <label>运行时长 秒<input id="calSec" type="number" min="5" max="600" value="30"></label>
+    </div>
+    <div class="row">
+      <button id="calStartBtn" class="btn primary grow">开始校准</button>
+      <button id="calAbortBtn" class="btn grow" disabled>中止</button>
+    </div>
+    <div id="calLive" class="small" style="margin-top:10px"></div>
+    <div id="calFinishBox" class="hidden">
+      <div class="grid2">
+        <label>量杯实测水量 mL<input id="calMl" type="number" min="1" max="20000" step="1" inputmode="decimal"></label>
+      </div>
+      <div class="row">
+        <button id="calFinishBtn" class="btn primary grow">计算并保存校准</button>
+      </div>
+    </div>
+    <div id="calResult" class="small" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>定时计划 <span id="schedCount" class="small"></span></h2>
+    <div id="schedList"></div>
+    <button id="addSchedBtn" class="btn" style="width:100%">＋ 新增计划（07:00 / 200 mL）</button>
+    <div class="small" style="margin-top:10px">计划按 ESP32 本地时间执行；时间来自网络（SNTP），未同步时不会触发。每天每条计划最多触发一次。</div>
+  </section>
+
+  <section class="card">
+    <h2>设置</h2>
+    <div class="grid2">
+      <label>每脉冲水量 mL<input id="set_mlpp" type="number" min="0" step="0.001" inputmode="decimal"></label>
+      <label>默认目标流量 mL/min<input id="set_target_flow" type="number" min="0" max="2000" step="10"></label>
+      <label>最小占空比 %<input id="set_min_duty" type="number" min="1" max="100"></label>
+      <label>最大占空比 %<input id="set_max_duty" type="number" min="1" max="100"></label>
+      <label>启动占空比 %<input id="set_start_duty" type="number" min="1" max="100"></label>
+      <label>单次最长运行 秒<input id="set_max_run" type="number" min="5" max="3600"></label>
+      <label>干转保护 秒<input id="set_dry" type="number" min="2" max="300"></label>
+      <label>每日上限 mL <span class="small">0 = 不限</span><input id="set_cap" type="number" min="0" max="100000"></label>
+    </div>
+    <label style="margin-top:10px">时区（POSIX，CST-8 = 北京时间）<input id="set_tz" type="text" maxlength="39" placeholder="CST-8"></label>
+    <div class="row">
+      <button id="saveSettingsBtn" class="btn primary grow">保存设置</button>
+      <button id="resetTodayBtn" class="btn danger">重置今日水量</button>
+    </div>
+    <div class="small" style="margin-top:10px">长期无法同步网络时间时，每日累计不会自动清零，可用“重置今日水量”手动清零。</div>
+  </section>
+
+  <section class="card">
+    <h2>WiFi 与时间</h2>
+    <div class="kv"><span>路由器</span><b id="wifiInfo">-</b></div>
+    <div class="kv"><span>设备时间</span><b id="timeInfo">-</b></div>
+    <div class="kv"><span>当前配置</span><b id="wifiSsidNow">-</b></div>
+    <div id="apBox" class="banner info hidden">
+      <div>
+        <div id="apInfo"></div>
+        <div class="small" style="margin-top:4px">手机连接该热点后打开上面的地址即可配网；连接成功后热点约 2 分钟自动关闭。</div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="scanBtn" class="btn grow">扫描附近 WiFi</button>
+    </div>
+    <div id="apList" class="aplist"></div>
+    <div class="grid2">
+      <label>WiFi 名称 SSID<input id="wifi_ssid" type="text" maxlength="32" autocomplete="off"></label>
+      <label>WiFi 密码<input id="wifi_pass" type="password" maxlength="64" autocomplete="new-password"></label>
+    </div>
+    <div class="row">
+      <button id="wifiSaveBtn" class="btn primary grow">保存并连接</button>
+      <button id="rebootBtn" class="btn danger">重启设备</button>
+    </div>
+    <div class="small" style="margin-top:10px">密码留空表示开放网络。设备仅支持 2.4GHz WiFi。更换路由器后如果连接失败，设备会自动重新开启配网热点。</div>
+  </section>
+
+  <footer>
+    无云端依赖 · 仅限局域网访问<br>
+    请勿将设备端口映射到公网
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const STATE = ['空闲', '浇水中', '校准中', '故障'];
+  const FAULT = { 0: '', 1: '干转保护触发（泵在转但无脉冲）', 2: '超过单次最长运行时间' };
+
+  let status = null;
+  let config = null;
+  let schedules = [];
+  let lastSamples = [];
+  let online = null;
+  let scanTimer = null;
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  const ERR = {
+    'missing action': '缺少操作参数',
+    'unknown action': '未知操作',
+    'invalid volume or flow': '水量或流量参数无效',
+    'pump is in fault state, press Stop to reset': '水泵处于故障状态，请先按“停止”复位',
+    'pump is in fault state': '水泵处于故障状态，请先按“停止”复位',
+    'pump is already running': '水泵正在运行',
+    'not calibrated, run calibration first': '尚未校准，请先完成流量校准',
+    'daily water cap reached': '已达到每日浇水上限',
+    'unable to start pump': '无法启动水泵',
+    'invalid ml_per_pulse_milli': '每脉冲水量参数无效',
+    'invalid target_flow': '目标流量参数无效',
+    'invalid min_duty': '最小占空比参数无效',
+    'invalid max_duty': '最大占空比参数无效',
+    'invalid start_duty': '启动占空比参数无效',
+    'invalid max_run_s': '单次最长运行时间无效',
+    'invalid dry_timeout_s': '干转保护时间无效',
+    'invalid daily_cap_ml': '每日上限无效',
+    'no configuration fields': '没有需要保存的设置',
+    'failed to save configuration': '保存设置失败',
+    'invalid schedule index': '计划序号无效',
+    'failed to delete schedule': '删除计划失败',
+    'invalid schedule fields': '计划参数无效',
+    'failed to save schedule': '保存计划失败',
+    'invalid calibration parameters': '校准参数无效',
+    'pump is busy': '水泵正忙',
+    'invalid measured volume': '实测水量无效',
+    'calibration not finished or too few pulses': '校准未完成，或脉冲数太少（至少 20 个）',
+    'failed to reset daily volume': '重置今日水量失败',
+    'missing WiFi SSID': '请输入 WiFi 名称',
+    'failed to save WiFi settings': '保存 WiFi 设置失败'
+  };
+
+  async function api(path, opts) {
+    const options = Object.assign({ cache: 'no-store' }, opts || {});
+    const res = await fetch(path, options);
+    let data = {};
+    try { data = await res.json(); } catch (e) { data = {}; }
+    if (!res.ok || data.ok === 0) {
+      throw new Error(ERR[data.error] || data.error || ('HTTP ' + res.status));
+    }
+    return data;
+  }
+
+  function post(path, params) {
+    const q = new URLSearchParams(params || {});
+    return api(path + '?' + q.toString(), { method: 'POST' });
+  }
+
+  let toastTimer = null;
+  function toast(msg, isError) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isError ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
+  }
+
+  function setOnline(ok) {
+    if (online === ok) return;
+    online = ok;
+    $('offline').classList.toggle('hidden', ok);
+    $('dot').classList.toggle('off', !ok);
+  }
+
+  function renderStatus(s) {
+    const st = Number(s.state) || 0;
+
+    const pill = $('statePill');
+    pill.textContent = STATE[st] || '未知';
+    pill.className = 'pill' + (st === 1 ? ' run' : st === 2 ? ' cal' : st === 3 ? ' bad' : '');
+
+    $('flowVal').textContent = s.flow;
+    $('rpmVal').textContent = s.rpm;
+    $('todayVal').textContent = s.today_ml;
+    $('capVal').textContent = s.daily_cap_ml ? s.daily_cap_ml : '∞';
+    $('dutyVal').textContent = s.duty;
+
+    const pct = s.daily_cap_ml ? Math.min(100, (s.today_ml / s.daily_cap_ml) * 100) : 0;
+    $('todayBar').style.width = pct + '%';
+
+    if (st === 1) {
+      $('runText').textContent = s.target_ml
+        ? ('本次 ' + s.delivered_ml + ' / ' + s.target_ml + ' mL')
+        : ('持续运行 · 已出 ' + s.delivered_ml + ' mL');
+    } else if (st === 2) {
+      $('runText').textContent = '校准中 · ' + s.cal_pulses + ' 个脉冲';
+    } else if (s.fault) {
+      $('runText').textContent = FAULT[s.fault] || '故障';
+    } else if (s.delivered_ml > 0) {
+      $('runText').textContent = '上次浇水 ' + s.delivered_ml + ' mL';
+    } else {
+      $('runText').textContent = '空闲';
+    }
+    $('runTime').textContent = (st === 1 || st === 2) && s.elapsed_s
+      ? (s.elapsed_s + ' 秒')
+      : '';
+
+    $('calHint').classList.toggle('hidden', Number(s.ml_per_pulse_milli) !== 0);
+
+    const hasFault = !!s.fault;
+    $('faultBox').classList.toggle('hidden', !hasFault);
+    if (hasFault) $('faultText').textContent = FAULT[s.fault] || '水泵故障';
+
+    const busy = (st === 1 || st === 2);
+    $('startBtn').disabled = busy || hasFault;
+    $('continuousBtn').disabled = busy || hasFault;
+    $('stopBtn').disabled = (st === 0 && !hasFault);
+    $('calStartBtn').disabled = busy || hasFault;
+    $('calAbortBtn').disabled = (st !== 2);
+
+    if (st === 2) {
+      $('calLive').textContent = '运行 ' + s.elapsed_s + ' 秒，已计 ' + s.cal_pulses
+        + ' 个脉冲，占空比 ' + s.cal_duty + '%';
+      $('calFinishBox').classList.add('hidden');
+      $('calState').textContent = '运行中';
+    } else if (s.cal_done) {
+      $('calLive').textContent = '上次校准运行 ' + s.cal_seconds + ' 秒，计得 '
+        + s.cal_pulses + ' 个脉冲。请输入量杯实测水量。';
+      $('calFinishBox').classList.remove('hidden');
+      $('calState').textContent = '待输入水量';
+    } else {
+      $('calLive').textContent = '';
+      $('calFinishBox').classList.add('hidden');
+      $('calState').textContent = '';
+    }
+
+    renderWifi(s.wifi || {});
+  }
+
+  function renderWifi(w) {
+    let info = '未连接路由器';
+    if (w.sta) {
+      info = '已连接 ' + (w.ssid || '') + ' · ' + (w.ip || '') + ' · ' + w.rssi + ' dBm';
+    } else if (w.ap) {
+      info = '配网模式（未连接路由器）';
+    }
+    $('wifiInfo').textContent = info;
+    $('timeInfo').textContent = w.time_synced
+      ? w.time
+      : (w.time && w.time !== 'unsynced' ? w.time + '（未同步）' : '时间未同步');
+    $('wifiSsidNow').textContent = w.ssid || '(未配置)';
+
+    $('apBox').classList.toggle('hidden', !w.ap);
+    if (w.ap) {
+      $('apInfo').innerHTML = '热点 <b>' + esc(w.ap_ssid) + '</b> · 地址 '
+        + '<b>http://' + esc(w.ap_ip) + '</b>';
+    }
+  }
+
+  async function pollStatus() {
+    if (document.hidden) return;
+    try {
+      const s = await api('/api/status');
+      status = s;
+      renderStatus(s);
+      setOnline(true);
+    } catch (e) {
+      setOnline(false);
+    }
+  }
+
+  async function pollHistory() {
+    if (document.hidden) return;
+    try {
+      const h = await api('/api/history');
+      lastSamples = h.samples || [];
+      drawChart(lastSamples);
+    } catch (e) { /* offline banner already shown */ }
+  }
+
+  function loadConfig() {
+    return api('/api/config').then((c) => {
+      config = c;
+      $('flow').value = c.target_flow || 0;
+      $('set_mlpp').value = (c.ml_per_pulse_milli / 1000).toFixed(4);
+      $('set_target_flow').value = c.target_flow;
+      $('set_min_duty').value = c.min_duty;
+      $('set_max_duty').value = c.max_duty;
+      $('set_start_duty').value = c.start_duty;
+      $('set_max_run').value = c.max_run_s;
+      $('set_dry').value = c.dry_timeout_s;
+      $('set_cap').value = c.daily_cap_ml;
+      $('set_tz').value = c.tz;
+    }).catch((e) => toast('读取配置失败：' + e.message, true));
+  }
+
+  function loadSchedules() {
+    return api('/api/schedule').then((d) => {
+      schedules = d.schedules || [];
+      renderSchedules();
+    }).catch((e) => toast('读取计划失败：' + e.message, true));
+  }
+
+  function renderSchedules() {
+    const box = $('schedList');
+    box.innerHTML = '';
+    $('schedCount').textContent = schedules.length ? (schedules.length + ' 条') : '';
+
+    if (!schedules.length) {
+      box.innerHTML = '<div class="small" style="padding:4px 0 10px">还没有定时计划。</div>';
+      return;
+    }
+
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+
+    schedules.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'sched';
+      const chips = days.map((d, j) => {
+        const on = (s.dow & (1 << j)) !== 0;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-dow="' + j + '">' + d + '</button>';
+      }).join('');
+
+      el.innerHTML =
+        '<div class="top">' +
+          '<div class="left">' +
+            '<input type="checkbox" ' + (s.enabled ? 'checked' : '') + ' aria-label="启用">' +
+            '<span class="small">计划 ' + (i + 1) + '</span>' +
+          '</div>' +
+          '<button class="btn tiny danger" data-act="del">删除</button>' +
+        '</div>' +
+        '<div class="grid">' +
+          '<label>时间<input type="time" value="' + pad2(s.hour) + ':' + pad2(s.minute) + '"></label>' +
+          '<label>水量 mL<input type="number" min="1" max="5000" step="10" value="' + s.ml + '"></label>' +
+          '<label>流量 mL/min<input type="number" min="0" max="2000" step="10" value="' + s.flow + '"></label>' +
+          '<label>最近触发<input type="text" value="' + (s.last_run_day || '从未') + '" disabled></label>' +
+        '</div>' +
+        '<div class="chips">' + chips + '</div>' +
+        '<div class="row"><button class="btn primary grow" data-act="save">保存计划</button></div>';
+
+      el.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => chip.classList.toggle('on'));
+      });
+
+      el.querySelector('[data-act="del"]').addEventListener('click', async () => {
+        if (!confirm('确定删除这条计划？')) return;
+        try {
+          await post('/api/schedule', { idx: s.idx, remove: 1 });
+          toast('计划已删除');
+          await loadSchedules();
+        } catch (e) {
+          toast(e.message, true);
+        }
+      });
+
+      el.querySelector('[data-act="save"]').addEventListener('click', async () => {
+        const time = el.querySelector('input[type="time"]').value || '07:00';
+        const parts = time.split(':');
+        const nums = el.querySelectorAll('input[type="number"]');
+        const enabled = el.querySelector('input[type="checkbox"]').checked ? 1 : 0;
+        let dow = 0;
+        el.querySelectorAll('.chip.on').forEach((c) => { dow |= (1 << Number(c.dataset.dow)); });
+        if (dow === 0) {
+          toast('请至少选择一个星期', true);
+          return;
+        }
+
+        try {
+          await post('/api/schedule', {
+            idx: s.idx,
+            enabled: enabled,
+            hour: Number(parts[0]) || 0,
+            minute: Number(parts[1]) || 0,
+            ml: Number(nums[0].value) || 0,
+            flow: Number(nums[1].value) || 0,
+            dow: dow
+          });
+          toast('计划已保存');
+          await loadSchedules();
+        } catch (e) {
+          toast(e.message, true);
+        }
+      });
+
+      box.appendChild(el);
+    });
+  }
+
+  function drawChart(samples) {
+    const canvas = $('chart');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(220, rect.width || 320);
+    const h = 150;
+    const dpr = window.devicePixelRatio || 1;
+
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 38, padR = 8, padT = 12, padB = 20;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const values = (samples || []).map((x) => Number(x.f) || 0);
+    const maxV = values.length ? Math.max.apply(null, values) : 0;
+    const top = Math.max(50, Math.ceil(maxV / 50) * 50);
+
+    ctx.font = '10px system-ui, -apple-system, sans-serif';
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.fillStyle = 'rgba(143,163,152,.9)';
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 2; i++) {
+      const y = padT + ph * (i / 2);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(Math.round(top * (1 - i / 2))), padL - 6, y);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('2 分钟前', padL, h - 14);
+    ctx.textAlign = 'right';
+    ctx.fillText('现在', w - padR, h - 14);
+
+    if (!values.length) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(143,163,152,.75)';
+      ctx.fillText('暂无采样数据', w / 2, padT + ph / 2);
+      return;
+    }
+
+    const n = values.length;
+    const xAt = (i) => padL + (n <= 1 ? pw / 2 : (pw * i) / (n - 1));
+    const yAt = (v) => padT + ph - (Math.min(v, top) / top) * ph;
+
+    ctx.beginPath();
+    ctx.moveTo(xAt(0), padT + ph);
+    values.forEach((v, i) => ctx.lineTo(xAt(i), yAt(v)));
+    ctx.lineTo(xAt(n - 1), padT + ph);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+    grad.addColorStop(0, 'rgba(103,232,160,.26)');
+    grad.addColorStop(1, 'rgba(103,232,160,0)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    values.forEach((v, i) => {
+      if (i === 0) ctx.moveTo(xAt(i), yAt(v));
+      else ctx.lineTo(xAt(i), yAt(v));
+    });
+    ctx.strokeStyle = '#67e8a0';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(xAt(n - 1), yAt(values[n - 1]), 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#67e8a0';
+    ctx.fill();
+  }
+
+  async function startWater(mlOverride) {
+    const ml = (mlOverride !== undefined)
+      ? Number(mlOverride)
+      : (parseInt($('volume').value, 10) || 0);
+    const flow = parseInt($('flow').value, 10) || 0;
+    try {
+      await post('/api/pump', { action: 'start', ml: ml, flow: flow });
+      toast(ml > 0 ? ('已开始浇水：' + ml + ' mL') : '已开始持续运行');
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  async function stopWater() {
+    try {
+      await post('/api/pump', { action: 'stop' });
+      toast('已发送停止命令');
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  function renderAps(aps) {
+    const list = $('apList');
+    list.innerHTML = '';
+    if (!aps || !aps.length) {
+      list.innerHTML = '<div class="small">未发现 WiFi（可手动输入名称）。</div>';
+      return;
+    }
+    aps.forEach((ap) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ap';
+      const name = document.createElement('span');
+      name.textContent = ap.ssid;
+      const rssi = document.createElement('span');
+      rssi.className = 'rssi';
+      rssi.textContent = ap.rssi + ' dBm';
+      b.appendChild(name);
+      b.appendChild(rssi);
+      b.addEventListener('click', () => {
+        $('wifi_ssid').value = ap.ssid;
+        $('wifi_pass').focus();
+      });
+      list.appendChild(b);
+    });
+  }
+
+  async function startScan() {
+    const list = $('apList');
+    list.innerHTML = '<div class="small">扫描中…</div>';
+    try {
+      await api('/api/scan?start=1');
+      if (scanTimer) clearTimeout(scanTimer);
+      const tick = async () => {
+        try {
+          const d = await api('/api/scan');
+          renderAps(d.aps);
+          if (d.scanning) {
+            scanTimer = setTimeout(tick, 1200);
+          } else {
+            scanTimer = null;
+          }
+        } catch (e) {
+          scanTimer = null;
+          toast('扫描失败：' + e.message, true);
+        }
+      };
+      scanTimer = setTimeout(tick, 800);
+    } catch (e) {
+      list.innerHTML = '';
+      toast('扫描失败：' + e.message, true);
+    }
+  }
+
+  // Bind UI events.
+  document.querySelectorAll('[data-ml]').forEach((b) => {
+    b.addEventListener('click', () => startWater(Number(b.dataset.ml)));
+  });
+  $('startBtn').addEventListener('click', () => startWater());
+  $('stopBtn').addEventListener('click', stopWater);
+  $('resetBtn').addEventListener('click', stopWater);
+  $('continuousBtn').addEventListener('click', () => startWater(0));
+
+  $('calStartBtn').addEventListener('click', async () => {
+    const duty = parseInt($('calDuty').value, 10) || 100;
+    const sec = parseInt($('calSec').value, 10) || 30;
+    try {
+      await post('/api/cal/start', { duty: duty, sec: sec });
+      toast('校准运行已开始');
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('calAbortBtn').addEventListener('click', async () => {
+    try {
+      await post('/api/cal/abort', {});
+      toast('校准已中止');
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('calFinishBtn').addEventListener('click', async () => {
+    const ml = parseInt($('calMl').value, 10) || 0;
+    if (ml <= 0) { toast('请输入量杯实测水量', true); return; }
+    try {
+      const r = await post('/api/cal/finish', { ml: ml });
+      const mLpp = (r.ml_per_pulse_milli / 1000).toFixed(4);
+      $('calResult').textContent = '校准结果：' + mLpp + ' mL/脉冲，最大流量约 '
+        + r.flow_max + ' mL/min。';
+      toast('校准已保存');
+      await loadConfig();
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('addSchedBtn').addEventListener('click', async () => {
+    try {
+      await post('/api/schedule', {
+        idx: -1, enabled: 1, hour: 7, minute: 0, ml: 200, flow: 0, dow: 127
+      });
+      toast('已新增计划，请编辑后保存');
+      await loadSchedules();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('saveSettingsBtn').addEventListener('click', async () => {
+    const num = (id, def) => {
+      const v = parseFloat($(id).value);
+      return Number.isFinite(v) ? v : def;
+    };
+    try {
+      await post('/api/config', {
+        ml_per_pulse_milli: Math.round(num('set_mlpp', 0) * 1000),
+        target_flow: Math.round(num('set_target_flow', 0)),
+        min_duty: Math.round(num('set_min_duty', 30)),
+        max_duty: Math.round(num('set_max_duty', 100)),
+        start_duty: Math.round(num('set_start_duty', 70)),
+        max_run_s: Math.round(num('set_max_run', 300)),
+        dry_timeout_s: Math.round(num('set_dry', 10)),
+        daily_cap_ml: Math.round(num('set_cap', 2000)),
+        tz: $('set_tz').value.trim()
+      });
+      toast('设置已保存');
+      await loadConfig();
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('scanBtn').addEventListener('click', startScan);
+
+  $('resetTodayBtn').addEventListener('click', async () => {
+    if (!confirm('确定把今日累计水量清零？')) return;
+    try {
+      await post('/api/reset_today', {});
+      toast('今日水量已清零');
+      pollStatus();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('wifiSaveBtn').addEventListener('click', async () => {
+    const ssid = $('wifi_ssid').value.trim();
+    const pass = $('wifi_pass').value;
+    if (!ssid) { toast('请输入 WiFi 名称', true); return; }
+    try {
+      await post('/api/wifi', { ssid: ssid, pass: pass });
+      toast('已保存，正在连接 ' + ssid + '…');
+      setTimeout(pollStatus, 4000);
+      setTimeout(loadConfig, 5000);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  $('rebootBtn').addEventListener('click', async () => {
+    if (!confirm('确定重启设备？')) return;
+    try {
+      await post('/api/reboot', {});
+      toast('设备正在重启…');
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+
+  window.addEventListener('resize', () => drawChart(lastSamples));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      pollStatus();
+      pollHistory();
+    }
+  });
+
+  // Initial load.
+  loadConfig();
+  loadSchedules();
+  pollStatus().then(() => pollHistory());
+  setInterval(pollStatus, 1000);
+  setInterval(pollHistory, 2000);
+})();
+</script>
+</body>
+</html>

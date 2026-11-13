@@ -1,0 +1,57 @@
+menu "Blueberry Watering"
+
+    config WATER_WIFI_SSID
+        string "WiFi SSID (leave empty to always start provisioning AP)"
+        default ""
+
+    config WATER_WIFI_PASSWORD
+        string "WiFi password"
+        default ""
+
+    config WATER_PUMP_GPIO
+        int "Pump PWM GPIO"
+        range 0 39
+        default 25
+        help
+            GPIO connected to the gate/input of the low-side MOSFET driver.
+
+    config WATER_HALL_GPIO
+        int "Hall sensor GPIO"
+        range 0 39
+        default 27
+        help
+            GPIO connected to the hall sensor output (one pulse per pump revolution).
+
+    config WATER_STATUS_LED_GPIO
+        int "Status LED GPIO (-1 disables)"
+        range -1 39
+        default 2
+
+    config WATER_PWM_FREQ_HZ
+        int "PWM frequency in Hz"
+        default 20000
+        help
+            20 kHz keeps the pump drive above the audible range.
+
+    config WATER_PWM_INVERT
+        bool "Invert PWM output (for active-low driver modules)"
+        default n
+        help
+            Enable this if your MOSFET/relay module turns the pump on when
+            the input is low. With inversion, duty 0% still means pump off.
+
+    config WATER_SOFTAP_SSID_PREFIX
+        string "Provisioning AP SSID prefix"
+        default "BlueberryPot"
+
+    config WATER_SOFTAP_PASSWORD
+        string "Provisioning AP password (minimum 8 characters)"
+        default "water12345"
+
+    config WATER_DEFAULT_TZ
+        string "Default POSIX timezone"
+        default "CST-8"
+        help
+            POSIX timezone string, e.g. CST-8 for China Standard Time (UTC+8).
+
+endmenu
